@@ -1,0 +1,279 @@
+{
+  "audited_at_utc": "2026-12-13T19:42:19.769593+00:00",
+  "github_token_configured": false,
+  "repositories": {
+    "scikit-learn/scikit-learn": {
+      "code_license": "BSD-3-Clause",
+      "notes": "Explicit type labels maintained by scikit-learn triage.",
+      "class_totals_raw": {
+        "Bug": 2467,
+        "Feature Request": 1998,
+        "Documentation": 1563,
+        "Question": 121
+      },
+      "min_class_count": 121,
+      "four_class_viable": true,
+      "label_details": {
+        "Bug": {
+          "mapped_class": "Bug",
+          "issue_count_excl_prs": 2467,
+          "sample_titles": [
+            "mean_absolute_percentage_error returns infinity for float16 zero targets",
+            "HDBSCAN cannot calculate centers with sparse inputs",
+            "HDBSCAN errors out when calculating centers if 'X' has missing values"
+          ]
+        },
+        "Enhancement": {
+          "mapped_class": "Feature Request",
+          "issue_count_excl_prs": 743,
+          "sample_titles": [
+            "Improve user experience with fetch_openml when md5 doesn't match",
+            "RFC Add Metadata to HTML display of estimators?",
+            "Add replaced_undefined_by in classification metrics"
+          ]
+        },
+        "New Feature": {
+          "mapped_class": "Feature Request",
+          "issue_count_excl_prs": 1255,
+          "sample_titles": [
+            "ENH Add `balanced_sqrt` class weighting to `compute_class_weight` and `compute_sample_weig",
+            "PERF: Reduce peak memory in permutation_importance for pandas DataFrames",
+            "Add [E-means] clustering ([e-means: outperforming k-means (in one-tenth the epochs), 2026]"
+          ]
+        },
+        "Documentation": {
+          "mapped_class": "Documentation",
+          "issue_count_excl_prs": 1563,
+          "sample_titles": [
+            "GitHub Pages deploys of scikit-learn.org time out regularly",
+            "Example on how to use array API to accelerate a complex pipeline on a GPU",
+            "Clarify the effect of `min_samples` in HDBSCAN documentation"
+          ]
+        },
+        "Question": {
+          "mapped_class": "Question",
+          "issue_count_excl_prs": 121,
+          "sample_titles": [
+            "groups parameter detected as missing in nested cross-validation with `GridSearchCV` and `c",
+            "Compiling Fails due to sklearn/metrics/pairwise.py",
+            "Feature request to use intermediate column transformer outputs"
+          ]
+        }
+      }
+    },
+    "pandas-dev/pandas": {
+      "code_license": "BSD-3-Clause",
+      "notes": "'Usage Question' is pandas' explicit label for user usage inquiries.",
+      "class_totals_raw": {
+        "Bug": 9487,
+        "Feature Request": 3819,
+        "Documentation": 2658,
+        "Question": 1732
+      },
+      "min_class_count": 1732,
+      "four_class_viable": true,
+      "label_details": {
+        "Bug": {
+          "mapped_class": "Bug",
+          "issue_count_excl_prs": 9487,
+          "sample_titles": [
+            "BUG: Styler.to_latex(environment=\"longtable\") ignores convert_css for header and index cel",
+            "BUG: PANDAS",
+            "BUG: Comparisons between boolean and numeric `ArrowDtypes` silently return incorrect resul"
+          ]
+        },
+        "Enhancement": {
+          "mapped_class": "Feature Request",
+          "issue_count_excl_prs": 3819,
+          "sample_titles": [
+            "ENH: Add a Series.fillmean() method",
+            "ENH: Series plot should warn about wrong call to plot or simply terminate if possible cras",
+            "ENH: add same pandas.Series.value_counts arguments to pd.Categorical.value_counts"
+          ]
+        },
+        "Docs": {
+          "mapped_class": "Documentation",
+          "issue_count_excl_prs": 2658,
+          "sample_titles": [
+            "DOC: incorrect sorting criteria in sort_whatsnew_note module docstrings",
+            "DOC: `Window.aggregate` callable receives the `Window`, not a `Series`",
+            "DOC: ExtensionDtype.index_class missing from the API reference"
+          ]
+        },
+        "Usage Question": {
+          "mapped_class": "Question",
+          "issue_count_excl_prs": 1732,
+          "sample_titles": [
+            "Provenance and servicing of msvcp140.dll bundled with the pandas 2.2.3 Windows wheel",
+            "BUG:  Index `&` operator performs bitwise AND instead of set intersection for int64 dtype ",
+            "BUG: pyarrow engine timestamp conversion fails when doing pd.read_csv"
+          ]
+        }
+      }
+    },
+    "fastapi/fastapi": {
+      "code_license": "MIT",
+      "notes": "Explicit issue type labels (including historical 'question' issues).",
+      "class_totals_raw": {
+        "Bug": 121,
+        "Feature Request": 145,
+        "Documentation": 19,
+        "Question": 3127
+      },
+      "min_class_count": 19,
+      "four_class_viable": false,
+      "label_details": {
+        "bug": {
+          "mapped_class": "Bug",
+          "issue_count_excl_prs": 121,
+          "sample_titles": [
+            "0.142.0: app fails to start when OTEL_EXPORTER_OTLP_ENDPOINT is set but the opentelemetry ",
+            "app.frontend() with fallback=\"index.html\" returns 404 for client side routes that have a d",
+            "0.137.0: `APIRoute.tags` invisible to type checkers in generate_unique_id_function (regres"
+          ]
+        },
+        "feature": {
+          "mapped_class": "Feature Request",
+          "issue_count_excl_prs": 145,
+          "sample_titles": [
+            "Will FastAPI support QUERY http method? \"app.query\"",
+            "Support for Pydantic deprecated fields",
+            "Raw docstring (leading `r`) defeats form feed `\\f` truncation"
+          ]
+        },
+        "enhancement": {
+          "mapped_class": "Feature Request",
+          "issue_count_excl_prs": 0,
+          "sample_titles": []
+        },
+        "docs": {
+          "mapped_class": "Documentation",
+          "issue_count_excl_prs": 19,
+          "sample_titles": [
+            "Question about \"Required, can be None\" parameter",
+            "Required with Ellipsis may not work",
+            "[Docs] Incorrect link in SQL Databases Tutorial (Alembic Note )"
+          ]
+        },
+        "question": {
+          "mapped_class": "Question",
+          "issue_count_excl_prs": 3127,
+          "sample_titles": [
+            "0.137.0: empty-path route nested under prefix-less outer include raises 'Prefix and path c",
+            "Dependency Models created from Form input data are loosing metadata(field set) and are enf",
+            "Duplicated OperationID when adding route with multiple methods"
+          ]
+        }
+      }
+    },
+    "pytest-dev/pytest": {
+      "code_license": "MIT",
+      "notes": "Prefixed 'type:' taxonomy for all four issue categories.",
+      "class_totals_raw": {
+        "Bug": 1421,
+        "Feature Request": 708,
+        "Documentation": 408,
+        "Question": 760
+      },
+      "min_class_count": 408,
+      "four_class_viable": true,
+      "label_details": {
+        "type: bug": {
+          "mapped_class": "Bug",
+          "issue_count_excl_prs": 1421,
+          "sample_titles": [
+            "Bytes parametrize IDs raise TypeError when test-id escaping is disabled",
+            "pytester.run(stdin=<bytes>) raises BrokenPipeError / can block when the child doesn't read",
+            "pytester.popen() silently ignores an explicit env="
+          ]
+        },
+        "type: enhancement": {
+          "mapped_class": "Feature Request",
+          "issue_count_excl_prs": 708,
+          "sample_titles": [
+            "use `expand=True` for `pformat(...)` in python 3.15+",
+            "`truncation_limit_lines` and `truncation_limit_chars` should accept integer values in .tom",
+            "Support for subtests inside a generator"
+          ]
+        },
+        "type: docs": {
+          "mapped_class": "Documentation",
+          "issue_count_excl_prs": 408,
+          "sample_titles": [
+            "endorse https://pypi.org/project/pytest-skip-slow/ for the slow marker",
+            "Hooks how-to links to old xdist version",
+            "Add dedicated CLI options reference documentation"
+          ]
+        },
+        "type: question": {
+          "mapped_class": "Question",
+          "issue_count_excl_prs": 760,
+          "sample_titles": [
+            "Forcing `--capture=sys` without passing the CLI flag seems impossible?",
+            "pyproject.toml [tool.pytest] env_files no longer used as of 9.0.0",
+            "pytest collection overwrites testcases in monorepo like structure"
+          ]
+        }
+      }
+    },
+    "pydantic/pydantic": {
+      "code_license": "MIT",
+      "notes": "Explicit bug V1/V2, feature request, documentation, and question labels.",
+      "class_totals_raw": {
+        "Bug": 3165,
+        "Feature Request": 1125,
+        "Documentation": 216,
+        "Question": 638
+      },
+      "min_class_count": 216,
+      "four_class_viable": true,
+      "label_details": {
+        "bug V1": {
+          "mapped_class": "Bug",
+          "issue_count_excl_prs": 1194,
+          "sample_titles": [
+            "Update docs and classifiers to reflect that 3.7 is no longer supported",
+            "Possible incompatibility between `pydantic 1.10.22` and `mypy 1.18.1`",
+            "macos-14 crash when importing pydantic"
+          ]
+        },
+        "bug V2": {
+          "mapped_class": "Bug",
+          "issue_count_excl_prs": 1971,
+          "sample_titles": [
+            "Redundant safe_get_annotations() call per field makes collect_dataclass_fields() quadratic",
+            "`pretty_email_regex` accepts unescaped quotes and multi-recipient strings in `NameEmail` /",
+            "make install fails with nodeenv parsing Node prerelease versions"
+          ]
+        },
+        "feature request": {
+          "mapped_class": "Feature Request",
+          "issue_count_excl_prs": 1125,
+          "sample_titles": [
+            "Sign the Windows pydantic-core binaries so Smart App Control does not block them",
+            "Add configurable recursion guard limit",
+            "are there any plans to make `GenerateSchema` public again? (or something like it)"
+          ]
+        },
+        "documentation": {
+          "mapped_class": "Documentation",
+          "issue_count_excl_prs": 216,
+          "sample_titles": [
+            "IPv4Address accepts integer in JSON in non-strict mode",
+            "Decide about fate of custom generic classes docs example",
+            "`to_json`: `timedelta_mode` and `temporal_mode` break documented behavior"
+          ]
+        },
+        "question": {
+          "mapped_class": "Question",
+          "issue_count_excl_prs": 638,
+          "sample_titles": [
+            "String's case conversion using `LowerCase` and `UpperCase` from `annotated-types` not work",
+            "How to customize fields\uff1f",
+            "json validation loses data element in casting to python object"
+          ]
+        }
+      }
+    }
+  }
+}

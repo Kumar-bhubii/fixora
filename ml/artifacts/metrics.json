@@ -1,0 +1,466 @@
+{
+  "generated_at_utc": "2026-12-13T19:52:10.634036+00:00",
+  "model_architecture": {
+    "vectorizer": "ColumnTransformer(title TF-IDF 1-2 ngrams w=1.5 + body TF-IDF 1-2 ngrams w=1.0, stop_words=None)",
+    "classifier": "LogisticRegression(alpha=0.5, class_weight='balanced', max_iter=1000)",
+    "input_features": [
+      "title_clean",
+      "body_clean"
+    ],
+    "excluded_identifiers": [
+      "repository",
+      "issue_id",
+      "issue_number",
+      "issue_url",
+      "raw_labels"
+    ]
+  },
+  "track_1a_stratified_split": {
+    "sample_count": 249,
+    "accuracy": 0.751,
+    "macro_precision": 0.7699,
+    "macro_recall": 0.7463,
+    "macro_f1": 0.7481,
+    "weighted_precision": 0.7665,
+    "weighted_recall": 0.751,
+    "weighted_f1": 0.7494,
+    "per_class": {
+      "Bug": {
+        "precision": 0.7536,
+        "recall": 0.8125,
+        "f1_score": 0.782,
+        "support": 64
+      },
+      "Feature Request": {
+        "precision": 0.7761,
+        "recall": 0.8125,
+        "f1_score": 0.7939,
+        "support": 64
+      },
+      "Documentation": {
+        "precision": 0.8919,
+        "recall": 0.5789,
+        "f1_score": 0.7021,
+        "support": 57
+      },
+      "Question": {
+        "precision": 0.6579,
+        "recall": 0.7812,
+        "f1_score": 0.7143,
+        "support": 64
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Bug",
+        "Feature Request",
+        "Documentation",
+        "Question"
+      ],
+      "matrix": [
+        [
+          52,
+          4,
+          0,
+          8
+        ],
+        [
+          5,
+          52,
+          2,
+          5
+        ],
+        [
+          6,
+          5,
+          33,
+          13
+        ],
+        [
+          6,
+          6,
+          2,
+          50
+        ]
+      ]
+    },
+    "train_samples": 996,
+    "test_samples": 249
+  },
+  "track_1b_cross_repository": {
+    "protocol": "Leave-One-Repository-Out (complete repository held out per fold)",
+    "repositories_evaluated": [
+      "pandas-dev/pandas",
+      "pydantic/pydantic",
+      "pytest-dev/pytest",
+      "scikit-learn/scikit-learn"
+    ],
+    "mean_accuracy": 0.5852,
+    "mean_macro_precision": 0.6086,
+    "mean_macro_recall": 0.5891,
+    "mean_macro_f1": 0.5796,
+    "per_repository": {
+      "pandas-dev/pandas": {
+        "sample_count": 313,
+        "accuracy": 0.7668,
+        "macro_precision": 0.7963,
+        "macro_recall": 0.7704,
+        "macro_f1": 0.7543,
+        "weighted_precision": 0.7946,
+        "weighted_recall": 0.7668,
+        "weighted_f1": 0.7511,
+        "per_class": {
+          "Bug": {
+            "precision": 0.6947,
+            "recall": 0.825,
+            "f1_score": 0.7543,
+            "support": 80
+          },
+          "Feature Request": {
+            "precision": 0.7019,
+            "recall": 0.9125,
+            "f1_score": 0.7935,
+            "support": 80
+          },
+          "Documentation": {
+            "precision": 0.8718,
+            "recall": 0.9315,
+            "f1_score": 0.9007,
+            "support": 73
+          },
+          "Question": {
+            "precision": 0.9167,
+            "recall": 0.4125,
+            "f1_score": 0.569,
+            "support": 80
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "Bug",
+            "Feature Request",
+            "Documentation",
+            "Question"
+          ],
+          "matrix": [
+            [
+              66,
+              11,
+              2,
+              1
+            ],
+            [
+              2,
+              73,
+              4,
+              1
+            ],
+            [
+              3,
+              1,
+              68,
+              1
+            ],
+            [
+              24,
+              19,
+              4,
+              33
+            ]
+          ]
+        },
+        "train_repositories": [
+          "pydantic/pydantic",
+          "pytest-dev/pytest",
+          "scikit-learn/scikit-learn"
+        ],
+        "train_samples": 932
+      },
+      "pydantic/pydantic": {
+        "sample_count": 320,
+        "accuracy": 0.4625,
+        "macro_precision": 0.4814,
+        "macro_recall": 0.4625,
+        "macro_f1": 0.4498,
+        "weighted_precision": 0.4814,
+        "weighted_recall": 0.4625,
+        "weighted_f1": 0.4498,
+        "per_class": {
+          "Bug": {
+            "precision": 0.3235,
+            "recall": 0.1375,
+            "f1_score": 0.193,
+            "support": 80
+          },
+          "Feature Request": {
+            "precision": 0.5143,
+            "recall": 0.675,
+            "f1_score": 0.5838,
+            "support": 80
+          },
+          "Documentation": {
+            "precision": 0.7679,
+            "recall": 0.5375,
+            "f1_score": 0.6324,
+            "support": 80
+          },
+          "Question": {
+            "precision": 0.32,
+            "recall": 0.5,
+            "f1_score": 0.3902,
+            "support": 80
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "Bug",
+            "Feature Request",
+            "Documentation",
+            "Question"
+          ],
+          "matrix": [
+            [
+              11,
+              14,
+              4,
+              51
+            ],
+            [
+              3,
+              54,
+              9,
+              14
+            ],
+            [
+              7,
+              10,
+              43,
+              20
+            ],
+            [
+              13,
+              27,
+              0,
+              40
+            ]
+          ]
+        },
+        "train_repositories": [
+          "pandas-dev/pandas",
+          "pytest-dev/pytest",
+          "scikit-learn/scikit-learn"
+        ],
+        "train_samples": 925
+      },
+      "pytest-dev/pytest": {
+        "sample_count": 320,
+        "accuracy": 0.4813,
+        "macro_precision": 0.5242,
+        "macro_recall": 0.4813,
+        "macro_f1": 0.4812,
+        "weighted_precision": 0.5242,
+        "weighted_recall": 0.4813,
+        "weighted_f1": 0.4812,
+        "per_class": {
+          "Bug": {
+            "precision": 0.5526,
+            "recall": 0.2625,
+            "f1_score": 0.3559,
+            "support": 80
+          },
+          "Feature Request": {
+            "precision": 0.4216,
+            "recall": 0.5375,
+            "f1_score": 0.4725,
+            "support": 80
+          },
+          "Documentation": {
+            "precision": 0.7581,
+            "recall": 0.5875,
+            "f1_score": 0.662,
+            "support": 80
+          },
+          "Question": {
+            "precision": 0.3644,
+            "recall": 0.5375,
+            "f1_score": 0.4343,
+            "support": 80
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "Bug",
+            "Feature Request",
+            "Documentation",
+            "Question"
+          ],
+          "matrix": [
+            [
+              21,
+              19,
+              4,
+              36
+            ],
+            [
+              9,
+              43,
+              5,
+              23
+            ],
+            [
+              1,
+              16,
+              47,
+              16
+            ],
+            [
+              7,
+              24,
+              6,
+              43
+            ]
+          ]
+        },
+        "train_repositories": [
+          "pandas-dev/pandas",
+          "pydantic/pydantic",
+          "scikit-learn/scikit-learn"
+        ],
+        "train_samples": 925
+      },
+      "scikit-learn/scikit-learn": {
+        "sample_count": 292,
+        "accuracy": 0.6301,
+        "macro_precision": 0.6324,
+        "macro_recall": 0.6423,
+        "macro_f1": 0.6329,
+        "weighted_precision": 0.6375,
+        "weighted_recall": 0.6301,
+        "weighted_f1": 0.6301,
+        "per_class": {
+          "Bug": {
+            "precision": 0.7746,
+            "recall": 0.6875,
+            "f1_score": 0.7285,
+            "support": 80
+          },
+          "Feature Request": {
+            "precision": 0.6197,
+            "recall": 0.55,
+            "f1_score": 0.5828,
+            "support": 80
+          },
+          "Documentation": {
+            "precision": 0.5797,
+            "recall": 0.7692,
+            "f1_score": 0.6612,
+            "support": 52
+          },
+          "Question": {
+            "precision": 0.5556,
+            "recall": 0.5625,
+            "f1_score": 0.559,
+            "support": 80
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "Bug",
+            "Feature Request",
+            "Documentation",
+            "Question"
+          ],
+          "matrix": [
+            [
+              55,
+              5,
+              8,
+              12
+            ],
+            [
+              8,
+              44,
+              9,
+              19
+            ],
+            [
+              2,
+              5,
+              40,
+              5
+            ],
+            [
+              6,
+              17,
+              12,
+              45
+            ]
+          ]
+        },
+        "train_repositories": [
+          "pandas-dev/pandas",
+          "pydantic/pydantic",
+          "pytest-dev/pytest"
+        ],
+        "train_samples": 953
+      }
+    }
+  },
+  "track_2_nlbse_benchmark": {
+    "sample_count": 1500,
+    "accuracy": 0.7547,
+    "macro_precision": 0.7549,
+    "macro_recall": 0.7547,
+    "macro_f1": 0.7545,
+    "weighted_precision": 0.7549,
+    "weighted_recall": 0.7547,
+    "weighted_f1": 0.7545,
+    "per_class": {
+      "bug": {
+        "precision": 0.79,
+        "recall": 0.76,
+        "f1_score": 0.7747,
+        "support": 500
+      },
+      "feature": {
+        "precision": 0.7595,
+        "recall": 0.796,
+        "f1_score": 0.7773,
+        "support": 500
+      },
+      "question": {
+        "precision": 0.7152,
+        "recall": 0.708,
+        "f1_score": 0.7116,
+        "support": 500
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "bug",
+        "feature",
+        "question"
+      ],
+      "matrix": [
+        [
+          380,
+          43,
+          77
+        ],
+        [
+          38,
+          398,
+          64
+        ],
+        [
+          63,
+          83,
+          354
+        ]
+      ]
+    },
+    "protocol": "Separate 3-class benchmark (fit strictly on nlbse/issues_train.csv, evaluated on untouched nlbse/issues_test.csv)",
+    "train_samples": 1500,
+    "test_samples": 1500
+  }
+}

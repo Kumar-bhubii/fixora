@@ -1,0 +1,69 @@
+{
+  "collected_at_utc": "2026-12-13T19:45:59.421820+00:00",
+  "per_class_per_repo_cap": 80,
+  "exclusions": {
+    "pull_requests_skipped": 1247,
+    "multi_label_conflict_skipped": 71,
+    "exact_text_duplicates_removed": 0,
+    "normalized_text_duplicates_removed": 0
+  },
+  "per_repo_raw_kept": {
+    "scikit-learn/scikit-learn": {
+      "Bug": 80,
+      "Feature Request": 80,
+      "Documentation": 52,
+      "Question": 80
+    },
+    "pandas-dev/pandas": {
+      "Bug": 80,
+      "Feature Request": 80,
+      "Documentation": 73,
+      "Question": 80
+    },
+    "pytest-dev/pytest": {
+      "Bug": 80,
+      "Feature Request": 80,
+      "Documentation": 80,
+      "Question": 80
+    },
+    "pydantic/pydantic": {
+      "Bug": 80,
+      "Feature Request": 80,
+      "Documentation": 80,
+      "Question": 80
+    }
+  },
+  "final_rows": 1245,
+  "final_class_distribution": {
+    "Bug": 320,
+    "Feature Request": 320,
+    "Question": 320,
+    "Documentation": 285
+  },
+  "final_repo_by_class": {
+    "pandas-dev/pandas": {
+      "Bug": 80,
+      "Documentation": 73,
+      "Feature Request": 80,
+      "Question": 80
+    },
+    "pydantic/pydantic": {
+      "Bug": 80,
+      "Documentation": 80,
+      "Feature Request": 80,
+      "Question": 80
+    },
+    "pytest-dev/pytest": {
+      "Bug": 80,
+      "Documentation": 80,
+      "Feature Request": 80,
+      "Question": 80
+    },
+    "scikit-learn/scikit-learn": {
+      "Bug": 80,
+      "Documentation": 52,
+      "Feature Request": 80,
+      "Question": 80
+    }
+  }
+}
