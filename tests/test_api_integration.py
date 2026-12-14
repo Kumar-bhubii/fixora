@@ -1,0 +1,145 @@
+"""End-to-end FastAPI integration tests using httpx ASGITransport and mocked external APIs."""
+
+from __future__ import annotations
+
+import json
+
+import httpx
+import pytest
+
+from backend.schemas import RepoMetadata
+from backend.services.github_service import GitHubFetchResult, GitHubServiceError
+from backend.routers import triage as triage_router
+
+
+@pytest.mark.anyio
+async def test_health_and_model_info_endpoints(app) -> None:
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        health = await client.get("/api/health")
+        assert health.status_code == 200
+        health_body = health.json()
+        assert health_body["status"] == "ok"
+        assert health_body["model_loaded"] is True
+        assert "gemini_api_key" not in health_body["config"]
+        assert "github_token" not in health_body["config"]
+
+        info = await client.get("/api/model-info")
+        assert info.status_code == 200
+        assert info.json()["dataset_rows"] == 1245
+
+
+@pytest.mark.anyio
+async def test_triage_endpoint_end_to_end_with_mocked_github(app, monkeypatch: pytest.MonkeyPatch) -> None:
+    async def fake_fetch(repo_url: str, *, state: str = "open", max_issues: int = 30):
+        return GitHubFetchResult(
+            repository=RepoMetadata(
+                owner="pallets",
+                name="flask",
+                full_name="pallets/flask",
+                html_url="https://github.com/pallets/flask",
+                description="Python micro web framework",
+                stars=68000,
+                open_issues_count=2,
+                language="Python",
+                default_branch="main",
+            ),
+            pull_requests_filtered=3,
+            rate_limit_remaining=55,
+            issues=[
+                {
+                    "number": 10,
+                    "title": "Crash with ValueError when routing empty path",
+                    "body": "Traceback raises ValueError regression when app starts.",
+                    "html_url": "https://github.com/pallets/flask/issues/10",
+                    "state": "open",
+                    "user": {"login": "alice"},
+                    "labels": [{"name": "bug"}],
+                    "comments": 6,
+                    "reactions": {"total_count": 4},
+                    "created_at": "2026-01-01T00:00:00Z",
+                    "updated_at": "2026-01-02T00:00:00Z",
+                },
+                {
+                    "number": 11,
+                    "title": "Routing empty path causes ValueError crash",
+                    "body": "App raises ValueError traceback on startup routing empty path.",
+                    "html_url": "https://github.com/pallets/flask/issues/11",
+                    "state": "open",
+                    "user": {"login": "bob"},
+                    "labels": [],
+                    "comments": 1,
+                    "reactions": {"total_count": 0},
+                    "created_at": "2026-01-03T00:00:00Z",
+                    "updated_at": "2026-01-03T00:00:00Z",
+                },
+                {
+                    "number": 12,
+                    "title": "Update installation documentation example for Windows",
+                    "body": "Please clarify the quickstart documentation guide and API reference.",
+                    "html_url": "https://github.com/pallets/flask/issues/12",
+                    "state": "open",
+                    "user": {"login": "carol"},
+                    "labels": [{"name": "docs"}],
+                    "comments": 0,
+                    "reactions": {"total_count": 1},
+                    "created_at": "2026-01-04T00:00:00Z",
+                    "updated_at": "2026-01-04T00:00:00Z",
+                },
+            ],
+        )
+
+    monkeypatch.setattr(triage_router, "fetch_repo_and_issues", fake_fetch)
+
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        resp = await client.post(
+            "/api/triage",
+            json={"repo_url": "pallets/flask", "state": "open", "max_issues": 30, "duplicate_threshold": 0.35},
+        )
+        assert resp.status_code == 200
+        data = resp.json()
+
+        assert data["repository"]["full_name"] == "pallets/flask"
+        assert data["summary"]["total_issues_analyzed"] == 3
+        assert data["summary"]["pull_requests_filtered"] == 3
+        assert data["summary"]["duplicate_clusters_count"] == 1
+        assert data["duplicate_clusters"][0]["issue_numbers"] == [10, 11]
+
+        by_num = {i["issue_number"]: i for i in data["issues"]}
+        assert by_num[10]["classification"]["predicted_label"] == "Bug"
+        assert by_num[12]["classification"]["predicted_label"] == "Documentation"
+        assert by_num[10]["priority_estimate"]["is_heuristic"] is True
+        assert [d["issue_number"] for d in by_num[10]["potential_duplicates"]] == [11]
+
+
+@pytest.mark.anyio
+async def test_triage_returns_clean_error_on_github_failure(app, monkeypatch: pytest.MonkeyPatch) -> None:
+    async def failing_fetch(*args, **kwargs):
+        raise GitHubServiceError("Repository 'x/y' was not found or is private.", status_code=404)
+
+    monkeypatch.setattr(triage_router, "fetch_repo_and_issues", failing_fetch)
+
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        resp = await client.post("/api/triage", json={"repo_url": "x/y"})
+        assert resp.status_code == 404
+        assert "not found" in resp.json()["detail"].lower()
+
+
+@pytest.mark.anyio
+async def test_recommend_endpoint_validates_issue_number_match(app) -> None:
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        bad = await client.post(
+            "/api/issues/99/recommend",
+            json={
+                "repository": "pallets/flask",
+                "issue_number": 10,
+                "title": "Test",
+                "predicted_class": "Bug",
+                "confidence": 0.8,
+                "priority_level": "High",
+            },
+        )
+        assert bad.status_code == 400
