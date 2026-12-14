@@ -1,10 +1,21 @@
 @import "tailwindcss";
 
 @layer base {
+  :root {
+    --bg-canvas: #07090e;
+    --bg-surface: #0d121c;
+    --bg-elevated: #121927;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     font-family: "Inter", system-ui, -apple-system, sans-serif;
-    background-color: #0b0f14;
+    background-color: #07090e;
     color: #e2e8f0;
+    overflow-x: hidden;
   }
 
   code,
@@ -14,17 +25,64 @@
   }
 }
 
+/* Subtle SaaS atmospheric grid & ambient glow helpers */
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.gradient-border-card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(18, 25, 39, 0.88), rgba(11, 15, 24, 0.94));
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.gradient-border-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.35),
+    rgba(59, 130, 246, 0.25),
+    rgba(6, 182, 212, 0.25),
+    rgba(236, 72, 153, 0.15)
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.45;
+  transition: opacity 0.25s ease;
+}
+
+.gradient-border-card:hover::before {
+  opacity: 0.95;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b0f14;
+  background: #07090e;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #232d3f;
+  background: #1e293b;
   border-radius: 9999px;
 }
 

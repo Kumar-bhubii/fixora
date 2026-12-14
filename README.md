@@ -13,7 +13,13 @@ Fixora is a full-stack machine learning and developer triage application that an
 3. **Explainable Priority Estimation (Heuristic)**: Scores `Critical`, `High`, `Medium`, or `Low` priority from issue class, impact/failure keywords, and engagement signals—always labeled as a heuristic estimate rather than a verified severity label.
 4. **Potential Duplicate Detection (`TF-IDF + Cosine Similarity`)**: Compares repository issues pairwise (strictly excluding self-matches), surfaces shared TF-IDF terms, and groups connected *potential* duplicate clusters.
 5. **Maintainer Recommendations (`Gemini API` via `google-genai`)**: Generates triage summaries, concrete next steps, label suggestions, and a draft reply on demand (with deterministic fallback when `GEMINI_API_KEY` is not set).
-6. **Developer Triage Workbench (`React + Vite + Tailwind CSS`)**: Dark-mode split workbench with interactive distribution filters, search/sort, duplicate cluster explorer, and an honest Model & Dataset Card modal.
+6. **Multi-Page SaaS Workbench (`React 19 + Vite 6 + Tailwind CSS v4 + Framer Motion`)**:
+   - **Home (`/`)**: Interactive SaaS landing page with animated preview, problem overview, feature directory, workflow steps, and clear explanations.
+   - **Dashboard (`/dashboard`)**: Live KPI counters, animated category & priority charts, and priority triage highlights.
+   - **Issue Analysis (`/analyze`)**: Full triage workbench with search/filter/sort, ML term explanations, heuristic priority signals, duplicate clusters, and editable maintainer draft replies.
+   - **ML Insights (`/ml-insights`)**: Live evaluation benchmarks (Stratified 80/20, Cross-Repo holdout, NLBSE'24), 4×4 confusion matrix, plain-English glossary, and dataset caveats.
+   - **GitHub Integration (`/github`)**: Live REST API status, rate-limit diagnostics, PR filtering details, and repository sync tester.
+   - **About (`/about`)** & **Settings (`/settings`)**: Architecture overview, local default preferences, and live non-secret backend diagnostics.
 
 ---
 
