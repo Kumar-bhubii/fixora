@@ -25,7 +25,7 @@ export default function IssueTable({
     onlyDuplicates;
 
   return (
-    <div className="flex flex-col rounded-xl border border-slate-800 bg-[#10161F]">
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-800 bg-[#10161F]">
       {/* Toolbar */}
       <div className="space-y-2.5 border-b border-slate-800 p-3.5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">

@@ -65,7 +65,7 @@ export default function StatsOverview({
       {/* Analytics Cards */}
       <div className="grid gap-3 lg:grid-cols-3">
         {/* Issue Classification Breakdown */}
-        <div className="rounded-xl border border-slate-800 bg-[#10161F] p-4">
+        <div className="min-w-0 rounded-xl border border-slate-800 bg-[#10161F] p-4">
           <div className="mb-3 flex items-center justify-between">
             <div>
               <h2 className="text-xs font-semibold tracking-wider text-slate-300 uppercase">
@@ -120,7 +120,7 @@ export default function StatsOverview({
         </div>
 
         {/* Heuristic Priority Breakdown */}
-        <div className="rounded-xl border border-slate-800 bg-[#10161F] p-4">
+        <div className="min-w-0 rounded-xl border border-slate-800 bg-[#10161F] p-4">
           <div className="mb-3 flex items-center justify-between">
             <div>
               <h2 className="text-xs font-semibold tracking-wider text-slate-300 uppercase">
@@ -177,7 +177,7 @@ export default function StatsOverview({
         </div>
 
         {/* Potential Duplicates Summary */}
-        <div className="flex flex-col justify-between rounded-xl border border-slate-800 bg-[#10161F] p-4">
+        <div className="flex min-w-0 flex-col justify-between rounded-xl border border-slate-800 bg-[#10161F] p-4">
           <div>
             <h2 className="text-xs font-semibold tracking-wider text-slate-300 uppercase">
               Potential Duplicate Detection

@@ -66,7 +66,7 @@ export default function App() {
     }
   };
 
-  const handleAnalyzeRepo = async (targetUrl = repoUrl) => {
+  const handleAnalyzeRepo = async (targetUrl = repoUrl, overrideState = stateFilter) => {
     const trimmed = (targetUrl || "").trim();
     if (!trimmed) return;
 
@@ -84,7 +84,7 @@ export default function App() {
     try {
       const result = await triageRepository({
         repoUrl: trimmed,
-        state: stateFilter,
+        state: overrideState,
         maxIssues,
         duplicateThreshold,
       });
@@ -263,7 +263,7 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   setStateFilter("all");
-                  handleAnalyzeRepo(repoUrl);
+                  handleAnalyzeRepo(repoUrl, "all");
                 }}
                 className="mt-4 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
               >
@@ -288,7 +288,7 @@ export default function App() {
             />
 
             {/* View Tabs */}
-            <div className="flex items-center gap-2 border-b border-slate-800 pb-2">
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-2">
               <button
                 type="button"
                 onClick={() => setActiveTab("queue")}
@@ -328,12 +328,15 @@ export default function App() {
               />
             ) : (
               <div className="grid gap-4 lg:grid-cols-12 lg:items-start">
-                <div className="lg:col-span-6">
+                <div className="min-w-0 lg:col-span-6">
                   <IssueTable
                     issues={filteredIssues}
                     totalAnalyzed={triageData.summary.total_issues_analyzed}
                     selectedIssueNumber={selectedIssueNumber}
-                    onSelectIssue={setSelectedIssueNumber}
+                    onSelectIssue={(num) => {
+                      setRecError("");
+                      setSelectedIssueNumber(num);
+                    }}
                     searchQuery={searchQuery}
                     setSearchQuery={setSearchQuery}
                     classFilter={classFilter}
@@ -347,15 +350,19 @@ export default function App() {
                     onClearFilters={clearFilters}
                   />
                 </div>
-                <div className="lg:col-span-6 lg:sticky lg:top-16">
+                <div className="min-w-0 lg:col-span-6 lg:sticky lg:top-16">
                   <IssueDetailPanel
+                    key={selectedIssue?.issue_number ?? "none"}
                     issue={selectedIssue}
                     repositoryFullName={triageData.repository.full_name}
                     recommendation={selectedIssue ? recommendations[selectedIssue.issue_number] : null}
                     recLoading={recLoading}
                     recError={recError}
                     onGenerateRecommendation={handleGenerateRecommendation}
-                    onJumpToIssue={(num) => setSelectedIssueNumber(num)}
+                    onJumpToIssue={(num) => {
+                      setRecError("");
+                      setSelectedIssueNumber(num);
+                    }}
                   />
                 </div>
               </div>

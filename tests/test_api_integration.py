@@ -143,3 +143,85 @@ async def test_recommend_endpoint_validates_issue_number_match(app) -> None:
             },
         )
         assert bad.status_code == 400
+
+
+@pytest.mark.anyio
+async def test_triage_empty_issues_state(app, monkeypatch: pytest.MonkeyPatch) -> None:
+    async def empty_fetch(repo_url: str, *, state: str = "open", max_issues: int = 30):
+        return GitHubFetchResult(
+            repository=RepoMetadata(
+                owner="octocat",
+                name="empty-repo",
+                full_name="octocat/empty-repo",
+                html_url="https://github.com/octocat/empty-repo",
+                description="No open issues",
+                stars=5,
+                open_issues_count=0,
+                language="Python",
+                default_branch="main",
+            ),
+            pull_requests_filtered=2,
+            rate_limit_remaining=50,
+            issues=[],
+        )
+
+    monkeypatch.setattr(triage_router, "fetch_repo_and_issues", empty_fetch)
+
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        resp = await client.post("/api/triage", json={"repo_url": "octocat/empty-repo"})
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["issues"] == []
+        assert body["duplicate_clusters"] == []
+        assert body["summary"]["total_issues_analyzed"] == 0
+        assert body["summary"]["pull_requests_filtered"] == 2
+
+
+@pytest.mark.anyio
+async def test_recommend_endpoint_fallback_and_gemini_paths(app, monkeypatch: pytest.MonkeyPatch) -> None:
+    from backend.config import Settings
+    from backend.services import gemini_service
+
+    payload = {
+        "repository": "pallets/flask",
+        "issue_number": 10,
+        "title": "Crash with ValueError",
+        "body": "Traceback on empty input",
+        "predicted_class": "Bug",
+        "confidence": 0.88,
+        "priority_level": "High",
+        "priority_explanation": "Predicted Bug (+3); Failure (+2)",
+        "potential_duplicates": [],
+    }
+
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        # Fallback path (no GEMINI_API_KEY configured)
+        monkeypatch.setattr(gemini_service, "get_settings", lambda: Settings(gemini_api_key=""))
+        fb = await client.post("/api/issues/10/recommend", json=payload)
+        assert fb.status_code == 200
+        assert fb.json()["generated_by"] == "fallback"
+        assert fb.json()["available"] is False
+
+        # Live Gemini path (mocked SDK call)
+        monkeypatch.setattr(
+            gemini_service,
+            "get_settings",
+            lambda: Settings(gemini_api_key="AIza_TEST_KEY", gemini_model="gemini-2.5-flash"),
+        )
+        monkeypatch.setattr(
+            gemini_service,
+            "_call_gemini_sync",
+            lambda api_key, model_name, prompt: {
+                "summary": "Reproduce ValueError on empty input.",
+                "recommended_actions": ["Add input guard", "Add unit test"],
+                "suggested_labels": ["bug", "priority:high"],
+                "draft_response": "Thanks for reporting! Looking into this.",
+            },
+        )
+        ok = await client.post("/api/issues/10/recommend", json=payload)
+        assert ok.status_code == 200
+        assert ok.json()["generated_by"] == "gemini"
+        assert ok.json()["available"] is True
+        assert ok.json()["suggested_labels"] == ["bug", "priority:high"]

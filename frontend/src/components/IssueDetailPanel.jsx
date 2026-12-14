@@ -52,7 +52,7 @@ export default function IssueDetailPanel({
   };
 
   return (
-    <div className="space-y-4 rounded-xl border border-slate-800 bg-[#10161F] p-4 sm:p-5">
+    <div className="min-w-0 space-y-4 overflow-hidden rounded-xl border border-slate-800 bg-[#10161F] p-4 sm:p-5">
       {/* Header */}
       <div className="border-b border-slate-800 pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -81,7 +81,7 @@ export default function IssueDetailPanel({
           </a>
         </div>
 
-        <h2 className="mt-2 text-base font-semibold leading-snug text-slate-100">
+        <h2 className="mt-2 break-words text-base font-semibold leading-snug text-slate-100">
           {issue.title}
         </h2>
 
@@ -129,7 +129,7 @@ export default function IssueDetailPanel({
               )}
             </button>
             {showFullBody && (
-              <pre className="mt-2 max-h-56 overflow-auto rounded-lg border border-slate-800 bg-[#0B0F14] p-3 text-xs whitespace-pre-wrap text-slate-300">
+              <pre className="mt-2 max-h-56 overflow-auto rounded-lg border border-slate-800 bg-[#0B0F14] p-3 text-xs break-words whitespace-pre-wrap text-slate-300">
                 {issue.body}
               </pre>
             )}
