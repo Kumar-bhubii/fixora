@@ -1,8 +1,15 @@
 import { Activity, BarChart3, Cpu, GitPullRequestDraft, Sparkles } from "lucide-react";
 
-export default function Header({ health, onOpenModelCard }) {
+export default function Header({ health, healthError, onOpenModelCard }) {
   const modelReady = health?.model_loaded;
   const geminiReady = health?.config?.gemini_configured;
+  const statusLabel = modelReady
+    ? "ML Ready"
+    : health
+      ? "ML Degraded"
+      : healthError
+        ? "Backend Offline"
+        : "Connecting...";
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0B0F14]/90 backdrop-blur-md">
@@ -29,12 +36,14 @@ export default function Header({ health, onOpenModelCard }) {
             className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs ${
               modelReady
                 ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                : "border-slate-700 bg-slate-800/60 text-slate-400"
+                : healthError
+                  ? "border-rose-500/30 bg-rose-500/10 text-rose-300"
+                  : "border-slate-700 bg-slate-800/60 text-slate-400"
             }`}
             title="Scikit-learn classifier status"
           >
             <Cpu className="h-3.5 w-3.5" />
-            <span>{modelReady ? "ML Ready" : health ? "ML Degraded" : "Connecting..."}</span>
+            <span>{statusLabel}</span>
           </div>
 
           <div

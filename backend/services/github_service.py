@@ -41,11 +41,15 @@ def parse_github_repo_url(raw_input: str) -> tuple[str, str]:
     if not cleaned:
         raise GitHubServiceError("Please enter a public GitHub repository URL.", status_code=400)
 
-    if "://" not in cleaned and not cleaned.startswith("github.com"):
+    if "://" not in cleaned and not cleaned.lower().startswith(("github.com/", "www.github.com/")):
         parts = [p for p in cleaned.strip("/").split("/") if p]
-        if len(parts) == 2 and all(OWNER_REPO_SEGMENT_RE.match(p) for p in parts):
+        if (
+            len(parts) == 2
+            and all(OWNER_REPO_SEGMENT_RE.match(p) and p not in (".", "..") for p in parts)
+        ):
             owner, repo = parts[0], parts[1].removesuffix(".git")
-            return owner, repo
+            if repo and repo not in (".", ".."):
+                return owner, repo
         raise GitHubServiceError(
             "Invalid repository format. Use 'https://github.com/owner/repo' or 'owner/repo'.",
             status_code=400,
@@ -53,7 +57,10 @@ def parse_github_repo_url(raw_input: str) -> tuple[str, str]:
 
     candidate = cleaned if "://" in cleaned else f"https://{cleaned}"
     parsed = urlparse(candidate)
-    host = (parsed.netloc or "").lower()
+    if parsed.username or parsed.password:
+        raise GitHubServiceError("Repository URLs with embedded credentials are not allowed.", status_code=400)
+
+    host = (parsed.hostname or "").lower()
     if host not in ("github.com", "www.github.com"):
         raise GitHubServiceError(
             "Only public github.com repository URLs are supported.",
@@ -69,7 +76,12 @@ def parse_github_repo_url(raw_input: str) -> tuple[str, str]:
 
     owner = path_parts[0]
     repo = path_parts[1].removesuffix(".git")
-    if not (OWNER_REPO_SEGMENT_RE.match(owner) and OWNER_REPO_SEGMENT_RE.match(repo)):
+    if (
+        not repo
+        or owner in (".", "..")
+        or repo in (".", "..")
+        or not (OWNER_REPO_SEGMENT_RE.match(owner) and OWNER_REPO_SEGMENT_RE.match(repo))
+    ):
         raise GitHubServiceError("Repository owner or name contains invalid characters.", status_code=400)
 
     return owner, repo

@@ -50,7 +50,7 @@ fixora/
 │   └── artifacts/
 │       ├── issue_classifier.joblib
 │       └── metrics.json         # Genuine evaluation scores across all 3 tracks
-├── tests/                       # Pytest unit & HTTPX FastAPI integration suite (23 tests)
+├── tests/                       # Pytest unit & HTTPX FastAPI integration suite (28 tests)
 └── frontend/                    # React 19 + Vite 6 + Tailwind CSS v4 workbench
 ```
 

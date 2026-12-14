@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   Check,
@@ -8,6 +8,7 @@ import {
   ExternalLink,
   Info,
   Loader2,
+  RotateCcw,
   Sparkles,
   Tag,
 } from "lucide-react";
@@ -24,6 +25,12 @@ export default function IssueDetailPanel({
 }) {
   const [showFullBody, setShowFullBody] = useState(false);
   const [copiedDraft, setCopiedDraft] = useState(false);
+  const [draftText, setDraftText] = useState(recommendation?.draft_response || "");
+
+  useEffect(() => {
+    setDraftText(recommendation?.draft_response || "");
+    setCopiedDraft(false);
+  }, [recommendation]);
 
   if (!issue) {
     return (
@@ -276,7 +283,7 @@ export default function IssueDetailPanel({
 
       {/* Gemini Maintainer Brief */}
       <section className="space-y-3 border-t border-slate-800 pt-4">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-xs font-semibold tracking-wider text-slate-300 uppercase">
               Maintainer Recommendations
@@ -354,27 +361,42 @@ export default function IssueDetailPanel({
             )}
 
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="font-medium text-slate-300">Draft Reply</span>
-                <button
-                  type="button"
-                  onClick={() => handleCopyDraft(recommendation.draft_response)}
-                  className="inline-flex items-center gap-1 text-[11px] text-indigo-300 hover:underline"
-                >
-                  {copiedDraft ? (
-                    <>
-                      <Check className="h-3 w-3" /> Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3 w-3" /> Copy reply
-                    </>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium text-slate-300">Editable Draft Reply</span>
+                <div className="flex items-center gap-3">
+                  {draftText !== recommendation.draft_response && (
+                    <button
+                      type="button"
+                      onClick={() => setDraftText(recommendation.draft_response)}
+                      className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-200"
+                    >
+                      <RotateCcw className="h-3 w-3" /> Reset
+                    </button>
                   )}
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyDraft(draftText)}
+                    className="inline-flex items-center gap-1 text-[11px] text-indigo-300 hover:underline"
+                  >
+                    {copiedDraft ? (
+                      <>
+                        <Check className="h-3 w-3" /> Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" /> Copy reply
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
-              <div className="rounded border border-slate-800 bg-[#10161F] p-2.5 text-slate-300">
-                {recommendation.draft_response}
-              </div>
+              <textarea
+                rows={4}
+                value={draftText}
+                onChange={(e) => setDraftText(e.target.value)}
+                aria-label="Editable maintainer draft reply"
+                className="w-full rounded border border-slate-800 bg-[#10161F] p-2.5 text-xs leading-relaxed text-slate-200 outline-none transition focus:border-indigo-500"
+              />
             </div>
           </div>
         )}

@@ -28,7 +28,7 @@ export default function DuplicateClusters({ clusters, issuesByNumber, onSelectIs
         {clusters.map((cluster) => (
           <div
             key={cluster.cluster_id}
-            className="rounded-xl border border-slate-800 bg-[#10161F] p-4 space-y-3"
+            className="min-w-0 space-y-3 rounded-xl border border-slate-800 bg-[#10161F] p-4"
           >
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs font-semibold text-slate-200">

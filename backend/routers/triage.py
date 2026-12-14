@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections import Counter
+from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 
@@ -16,7 +18,12 @@ from backend.schemas import (
 )
 from backend.services.duplicate_service import detect_potential_duplicates
 from backend.services.gemini_service import generate_maintainer_recommendation
-from backend.services.github_service import GitHubServiceError, fetch_repo_and_issues
+from backend.services.github_service import (
+    GitHubFetchResult,
+    GitHubServiceError,
+    fetch_repo_and_issues,
+)
+from backend.services.ml_service import MLArtifactError, MLClassifierService
 from backend.services.priority_service import estimate_priority
 
 router = APIRouter(prefix="/api", tags=["triage"])
@@ -25,24 +32,16 @@ CLASS_KEYS = ("Bug", "Feature Request", "Documentation", "Question")
 PRIORITY_KEYS = ("Critical", "High", "Medium", "Low")
 
 
-@router.post("/triage", response_model=TriageResponse)
-async def triage_repository(payload: TriageRequest, request: Request) -> TriageResponse:
-    """Fetch public GitHub issues and run ML classification, priority estimation, and duplicate detection."""
-    try:
-        gh_result = await fetch_repo_and_issues(
-            payload.repo_url,
-            state=payload.state,
-            max_issues=payload.max_issues,
-        )
-    except GitHubServiceError as exc:
-        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
-
-    ml_service = request.app.state.ml_service
+def _analyze_issues_sync(
+    gh_result: GitHubFetchResult,
+    ml_service: MLClassifierService,
+    duplicate_threshold: float,
+) -> TriageResponse:
+    """Run CPU-bound TF-IDF duplicate detection, ML classification, and priority scoring."""
     raw_issues = gh_result.issues
-
     matches_by_number, clusters = detect_potential_duplicates(
         raw_issues,
-        threshold=payload.duplicate_threshold,
+        threshold=duplicate_threshold,
     )
 
     class_counts: Counter[str] = Counter({k: 0 for k in CLASS_KEYS})
@@ -118,6 +117,34 @@ async def triage_repository(payload: TriageRequest, request: Request) -> TriageR
         duplicate_clusters=clusters,
         rate_limit_remaining=gh_result.rate_limit_remaining,
     )
+
+
+@router.post("/triage", response_model=TriageResponse)
+async def triage_repository(payload: TriageRequest, request: Request) -> TriageResponse:
+    """Fetch public GitHub issues and run ML classification, priority estimation, and duplicate detection."""
+    ml_service = getattr(request.app.state, "ml_service", None)
+    if not ml_service or not ml_service.is_loaded:
+        detail = getattr(ml_service, "load_error", None) or "ML classifier is unavailable."
+        raise HTTPException(status_code=503, detail=detail)
+
+    try:
+        gh_result = await fetch_repo_and_issues(
+            payload.repo_url,
+            state=payload.state,
+            max_issues=payload.max_issues,
+        )
+    except GitHubServiceError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+    try:
+        return await asyncio.to_thread(
+            _analyze_issues_sync,
+            gh_result,
+            ml_service,
+            payload.duplicate_threshold,
+        )
+    except MLArtifactError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 @router.post("/issues/{issue_number}/recommend", response_model=MaintainerRecommendationResponse)

@@ -16,6 +16,7 @@ import StatsOverview from "./components/StatsOverview";
 
 export default function App() {
   const [health, setHealth] = useState(null);
+  const [healthError, setHealthError] = useState(false);
   const [repoUrl, setRepoUrl] = useState("pallets/flask");
   const [stateFilter, setStateFilter] = useState("open");
   const [maxIssues, setMaxIssues] = useState(30);
@@ -47,8 +48,14 @@ export default function App() {
 
   useEffect(() => {
     fetchHealth()
-      .then(setHealth)
-      .catch(() => setHealth(null));
+      .then((data) => {
+        setHealth(data);
+        setHealthError(false);
+      })
+      .catch(() => {
+        setHealth(null);
+        setHealthError(true);
+      });
   }, []);
 
   const handleOpenModelCard = async () => {
@@ -182,7 +189,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#0B0F14] text-slate-100">
-      <Header health={health} onOpenModelCard={handleOpenModelCard} />
+      <Header health={health} healthError={healthError} onOpenModelCard={handleOpenModelCard} />
 
       <main className="mx-auto max-w-[1440px] space-y-5 px-4 py-5 sm:px-6">
         <RepoInputBar
@@ -220,12 +227,30 @@ export default function App() {
         {!loading && error && (
           <div
             role="alert"
-            className="flex items-start gap-3 rounded-xl border border-rose-500/35 bg-rose-500/10 p-4 text-sm text-rose-200"
+            className="flex flex-col justify-between gap-3 rounded-xl border border-rose-500/35 bg-rose-500/10 p-4 text-sm text-rose-200 sm:flex-row sm:items-center"
           >
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
-            <div>
-              <div className="font-semibold text-rose-100">Unable to analyze repository</div>
-              <p className="mt-0.5 text-xs text-rose-200/90">{error}</p>
+            <div className="flex items-start gap-3">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
+              <div>
+                <div className="font-semibold text-rose-100">Unable to analyze repository</div>
+                <p className="mt-0.5 text-xs text-rose-200/90">{error}</p>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleAnalyzeRepo(repoUrl)}
+                className="rounded-lg border border-rose-400/40 bg-rose-500/20 px-3 py-1.5 text-xs font-medium text-rose-100 hover:bg-rose-500/30"
+              >
+                Retry
+              </button>
+              <button
+                type="button"
+                onClick={() => setError("")}
+                className="rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+              >
+                Dismiss
+              </button>
             </div>
           </div>
         )}

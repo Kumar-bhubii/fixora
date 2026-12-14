@@ -225,3 +225,31 @@ async def test_recommend_endpoint_fallback_and_gemini_paths(app, monkeypatch: py
         assert ok.json()["generated_by"] == "gemini"
         assert ok.json()["available"] is True
         assert ok.json()["suggested_labels"] == ["bug", "priority:high"]
+
+
+@pytest.mark.anyio
+async def test_degraded_mode_when_model_artifact_unavailable(tmp_path) -> None:
+    from backend.main import create_app
+    from backend.services.ml_service import MLArtifactError, MLClassifierService
+
+    degraded_app = create_app()
+    bad_ml = MLClassifierService(tmp_path / "missing.joblib", tmp_path / "metrics.json")
+    try:
+        bad_ml.load()
+    except MLArtifactError:
+        pass
+    degraded_app.state.ml_service = bad_ml
+
+    transport = httpx.ASGITransport(app=degraded_app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        h = await client.get("/api/health")
+        assert h.status_code == 200
+        assert h.json()["status"] == "degraded"
+        assert h.json()["model_loaded"] is False
+
+        m = await client.get("/api/model-info")
+        assert m.status_code == 503
+
+        t = await client.post("/api/triage", json={"repo_url": "pallets/flask"})
+        assert t.status_code == 503
+        assert "missing" in t.json()["detail"].lower()

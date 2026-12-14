@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { X } from "lucide-react";
 
 function MetricPill({ label, value }) {
@@ -12,6 +13,15 @@ function MetricPill({ label, value }) {
 }
 
 export default function ModelCardModal({ isOpen, onClose, modelInfo, loading, error }) {
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const metrics = modelInfo?.metrics || {};
@@ -21,6 +31,9 @@ export default function ModelCardModal({ isOpen, onClose, modelInfo, loading, er
 
   return (
     <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"

@@ -22,7 +22,16 @@ def test_parse_github_repo_url_variants() -> None:
 
 @pytest.mark.parametrize(
     "bad_input",
-    ["", "   ", "https://gitlab.com/user/repo", "https://github.com/onlyowner", "one/two/three"],
+    [
+        "",
+        "   ",
+        "https://gitlab.com/user/repo",
+        "https://github.com/onlyowner",
+        "one/two/three",
+        "https://user:pass@github.com/owner/repo",
+        "../secret",
+        "owner/..",
+    ],
 )
 def test_parse_github_repo_url_rejects_invalid(bad_input: str) -> None:
     with pytest.raises(GitHubServiceError) as exc_info:

@@ -10,14 +10,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.config import get_settings
 from backend.routers.health import router as health_router
 from backend.routers.triage import router as triage_router
-from backend.services.ml_service import create_default_ml_service
+from backend.services.ml_service import MLArtifactError, create_default_ml_service
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Load the Scikit-learn classifier once at startup."""
+    """Load the Scikit-learn classifier once at startup (degrades gracefully if missing)."""
     ml_service = create_default_ml_service()
-    ml_service.load()
+    try:
+        ml_service.load()
+    except MLArtifactError:
+        pass
     app.state.ml_service = ml_service
     yield
 
@@ -32,10 +35,11 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    allow_credentials = "*" not in settings.cors_origins
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.cors_origins),
-        allow_credentials=True,
+        allow_credentials=allow_credentials,
         allow_methods=["*"],
         allow_headers=["*"],
     )

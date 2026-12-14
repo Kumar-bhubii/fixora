@@ -112,7 +112,10 @@ def _build_fallback_response(
 
 
 def _call_gemini_sync(api_key: str, model_name: str, prompt: str) -> dict[str, Any]:
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(timeout=20000),
+    )
     response = client.models.generate_content(
         model=model_name,
         contents=prompt,
@@ -148,11 +151,14 @@ async def generate_maintainer_recommendation(
 
     prompt = _build_prompt(req)
     try:
-        parsed = await asyncio.to_thread(
-            _call_gemini_sync,
-            active_settings.gemini_api_key,
-            active_settings.gemini_model,
-            prompt,
+        parsed = await asyncio.wait_for(
+            asyncio.to_thread(
+                _call_gemini_sync,
+                active_settings.gemini_api_key,
+                active_settings.gemini_model,
+                prompt,
+            ),
+            timeout=25.0,
         )
         return MaintainerRecommendationResponse(
             issue_number=req.issue_number,

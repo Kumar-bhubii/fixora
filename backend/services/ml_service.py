@@ -14,6 +14,10 @@ from backend.schemas import ClassificationResult, FeatureContribution
 from ml.text_utils import build_feature_frame
 
 
+class MLArtifactError(RuntimeError):
+    """Raised when the trained Scikit-learn artifact is missing or corrupted."""
+
+
 class MLClassifierService:
     """Loads the trained Scikit-learn pipeline and computes predictions + explanations."""
 
@@ -23,19 +27,39 @@ class MLClassifierService:
         self._bundle: dict[str, Any] | None = None
         self._metrics: dict[str, Any] | None = None
         self._feature_names: np.ndarray | None = None
+        self.load_error: str | None = None
 
     def load(self) -> None:
         """Load the Joblib model bundle and metrics JSON from disk."""
         if not self.model_path.exists():
-            raise FileNotFoundError(
-                f"Trained classifier artifact not found at {self.model_path}. Run 'python -m ml.train' first."
+            self.load_error = (
+                "Trained ML classifier artifact is missing. Run 'python -m ml.train' to generate it."
             )
-        self._bundle = joblib.load(self.model_path)
-        pipeline = self._bundle["pipeline"]
-        self._feature_names = pipeline.named_steps["features"].get_feature_names_out()
+            raise MLArtifactError(self.load_error)
+        try:
+            bundle = joblib.load(self.model_path)
+            if not isinstance(bundle, dict) or "pipeline" not in bundle:
+                raise ValueError("Model bundle missing 'pipeline' key.")
+            pipeline = bundle["pipeline"]
+            feature_names = pipeline.named_steps["features"].get_feature_names_out()
+        except Exception as exc:
+            self._bundle = None
+            self._feature_names = None
+            self.load_error = (
+                f"Trained ML classifier artifact could not be loaded ({type(exc).__name__}). "
+                "Re-run 'python -m ml.train' to rebuild it."
+            )
+            raise MLArtifactError(self.load_error) from exc
+
+        self._bundle = bundle
+        self._feature_names = feature_names
+        self.load_error = None
 
         if self.metrics_path.exists():
-            self._metrics = json.loads(self.metrics_path.read_text(encoding="utf-8"))
+            try:
+                self._metrics = json.loads(self.metrics_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                self._metrics = {}
         else:
             self._metrics = {}
 
