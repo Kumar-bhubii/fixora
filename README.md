@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Fixora – AI-Powered GitHub Issue Auto-Triage
 
 **Turning GitHub Issues into Actionable Insights.**
@@ -142,3 +143,7 @@ Open **http://localhost:5173** in your browser. Vite automatically proxies `/api
 
 1. **Backend (`render.yaml`)**: Deploy the repository root on Render as a Python Web Service (`uvicorn backend.main:app --host 0.0.0.0 --port $PORT`). Set `GEMINI_API_KEY` and `CORS_ORIGINS` (your Vercel domain) in Render's environment variables.
 2. **Frontend (`frontend/vercel.json`)**: Deploy `frontend/` on Vercel (`npm run build`, output `dist`) with `VITE_API_BASE_URL` pointing to your deployed Render backend URL (see `frontend/.env.example`).
+=======
+# fixora
+Fixora is an intelligent GitHub issue management platform that uses Machine Learning to automate issue classification, prioritization, and developer assignment. It helps development teams streamline issue triage, reduce manual effort, and improve project workflows through data-driven insights.
+>>>>>>> origin/main
