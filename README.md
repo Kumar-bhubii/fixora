@@ -120,3 +120,19 @@ Open **http://localhost:5173** in your browser. Vite automatically proxies `/api
   ```powershell
   .\.venv\Scripts\python.exe -m ml.train
   ```
+
+---
+
+## Hackathon Demo Walkthrough
+
+1. Open `http://localhost:5173` (or run `powershell -ExecutionPolicy Bypass -File .\scripts\start_dev.ps1` to launch both servers).
+2. Click **`Model & Dataset Card`** in the header to show the real Scikit-learn metrics (`75.1%` stratified 80/20 accuracy, `58.0%` Leave-One-Repository-Out mean Macro F1, and `75.5%` separate NLBSE'24 3-class benchmark) plus documented dataset caveats.
+3. Click a sample public repository (e.g., `pytest-dev/pytest` or `pallets/flask`) or paste any public `github.com/owner/repo` URL and click **Analyze Issues**.
+4. Show the interactive **ML Issue Classification** & **Heuristic Priority Estimate** breakdowns, click an issue to inspect top contributing TF-IDF terms (`title:` / `body:`), switch to **Potential Duplicate Clusters** to show pairwise cosine similarity excluding self-matches, and click **Generate Maintainer Brief** for on-demand Gemini recommendations.
+
+---
+
+## Cloud Deployment (Render + Vercel)
+
+1. **Backend (`render.yaml`)**: Deploy the repository root on Render as a Python Web Service (`uvicorn backend.main:app --host 0.0.0.0 --port $PORT`). Set `GEMINI_API_KEY` and `CORS_ORIGINS` (your Vercel domain) in Render's environment variables.
+2. **Frontend (`frontend/vercel.json`)**: Deploy `frontend/` on Vercel (`npm run build`, output `dist`) with `VITE_API_BASE_URL` pointing to your deployed Render backend URL (see `frontend/.env.example`).
