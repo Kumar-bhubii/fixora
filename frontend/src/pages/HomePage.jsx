@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -164,6 +164,16 @@ const PREVIEW_TABS = {
 export default function HomePage() {
   const [previewKey, setPreviewKey] = useState("classification");
   const activePreview = PREVIEW_TABS[previewKey];
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) return;
+    const targetId = hash.replace(/^#/, "");
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [hash]);
 
   return (
     <div className="overflow-hidden">

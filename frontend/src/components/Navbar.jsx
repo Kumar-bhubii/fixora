@@ -41,9 +41,6 @@ export default function Navbar() {
     setMobileOpen(false);
     if (location.pathname !== "/") {
       navigate(`/#${id}`);
-      setTimeout(() => {
-        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-      }, 120);
       return;
     }
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -87,6 +84,13 @@ export default function Navbar() {
               {item.label}
             </NavLink>
           ))}
+          <button
+            type="button"
+            onClick={() => handleAnchorScroll("features")}
+            className="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:bg-slate-800/40 hover:text-slate-100"
+          >
+            Features
+          </button>
           <button
             type="button"
             onClick={() => handleAnchorScroll("how-it-works")}
@@ -187,6 +191,13 @@ export default function Navbar() {
                   {item.label}
                 </NavLink>
               ))}
+              <button
+                type="button"
+                onClick={() => handleAnchorScroll("features")}
+                className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-300 hover:bg-slate-800/60"
+              >
+                Features
+              </button>
               <button
                 type="button"
                 onClick={() => handleAnchorScroll("how-it-works")}
