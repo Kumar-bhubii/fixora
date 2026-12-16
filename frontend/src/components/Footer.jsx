@@ -80,7 +80,7 @@ export default function Footer() {
         </div>
 
         <p className="mt-4 text-center text-[11px] leading-relaxed text-slate-400">
-          © 2026 Fixora | Developed by Team Fixora | Bankura Unnayani Institute of Engineering
+          © 2026 Fixora | Developed by Team Toxic Legends | Bankura Unnayani Institute of Engineering
         </p>
       </div>
     </footer>

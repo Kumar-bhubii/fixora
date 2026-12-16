@@ -360,7 +360,7 @@ export default function HomePage() {
         <p className="text-xs font-semibold text-slate-300">
           Built by{" "}
           <Link to="/about" className="text-violet-300 transition hover:text-violet-200">
-            Team Fixora
+            Team Toxic Legends
           </Link>
         </p>
         <p className="mt-1 text-[11px] text-slate-500">
