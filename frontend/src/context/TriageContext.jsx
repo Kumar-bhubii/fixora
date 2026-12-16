@@ -1,9 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   fetchHealth,
   fetchModelInfo,
   requestMaintainerRecommendation,
   triageRepository,
+  validateGithubRepoInput,
 } from "../api/client";
 
 const SETTINGS_STORAGE_KEY = "fixora_user_settings_v1";
@@ -47,7 +48,10 @@ export function TriageProvider({ children }) {
   const [settings, setSettings] = useState(loadSavedSettings);
 
   const [health, setHealth] = useState(null);
+  const [healthLoading, setHealthLoading] = useState(true);
   const [healthError, setHealthError] = useState(false);
+  const [healthErrorMessage, setHealthErrorMessage] = useState("");
+  const [backendColdStart, setBackendColdStart] = useState(false);
 
   const [modelInfo, setModelInfo] = useState(null);
   const [modelLoading, setModelLoading] = useState(false);
@@ -69,38 +73,78 @@ export function TriageProvider({ children }) {
   const [recLoading, setRecLoading] = useState(false);
   const [recError, setRecError] = useState("");
 
+  const slowRequestsRef = useRef(0);
+
+  const beginSlowTracking = useCallback(() => {
+    let markedSlow = false;
+    return {
+      onSlowRequest: () => {
+        if (!markedSlow) {
+          markedSlow = true;
+          slowRequestsRef.current += 1;
+          setBackendColdStart(true);
+        }
+      },
+      done: () => {
+        if (markedSlow) {
+          slowRequestsRef.current = Math.max(0, slowRequestsRef.current - 1);
+          if (slowRequestsRef.current === 0) {
+            setBackendColdStart(false);
+          }
+        }
+      },
+    };
+  }, []);
+
   const refreshHealth = useCallback(async () => {
+    setHealthLoading(true);
+    const tracker = beginSlowTracking();
     try {
-      const data = await fetchHealth();
+      const data = await fetchHealth({ onSlowRequest: tracker.onSlowRequest });
       setHealth(data);
       setHealthError(false);
+      setHealthErrorMessage("");
       return data;
-    } catch {
+    } catch (err) {
       setHealth(null);
       setHealthError(true);
+      setHealthErrorMessage(
+        err.message || "Unable to reach the Fixora backend health endpoint."
+      );
       return null;
+    } finally {
+      tracker.done();
+      setHealthLoading(false);
     }
-  }, []);
+  }, [beginSlowTracking]);
 
   useEffect(() => {
     refreshHealth();
   }, [refreshHealth]);
 
-  const loadModelInfo = useCallback(async () => {
-    if (modelInfo) return modelInfo;
-    setModelLoading(true);
-    setModelError("");
-    try {
-      const info = await fetchModelInfo();
-      setModelInfo(info);
-      return info;
-    } catch (err) {
-      setModelError(err.message || "Could not load ML model evaluation details.");
-      return null;
-    } finally {
-      setModelLoading(false);
-    }
-  }, [modelInfo]);
+  const loadModelInfo = useCallback(
+    async ({ force = false } = {}) => {
+      if (modelInfo && !force) return modelInfo;
+      setModelLoading(true);
+      setModelError("");
+      const tracker = beginSlowTracking();
+      try {
+        const info = await fetchModelInfo({ onSlowRequest: tracker.onSlowRequest });
+        setModelInfo(info);
+        if (!health) {
+          refreshHealth();
+        }
+        return info;
+      } catch (err) {
+        setModelError(err.message || "Could not load ML model evaluation details.");
+        return null;
+      } finally {
+        tracker.done();
+        setModelLoading(false);
+      }
+    },
+    [modelInfo, beginSlowTracking, health, refreshHealth]
+  );
 
   const updateSettings = useCallback((partial) => {
     setSettings((prev) => {
@@ -125,9 +169,14 @@ export function TriageProvider({ children }) {
 
   const analyzeRepo = useCallback(
     async (targetUrl = repoUrl, overrideState = stateFilter, overrideMax = maxIssues) => {
-      const trimmed = (targetUrl || "").trim();
-      if (!trimmed) return null;
+      const validation = validateGithubRepoInput(targetUrl);
+      if (!validation.valid) {
+        setRepoUrl((targetUrl || "").trim());
+        setError(validation.error);
+        return null;
+      }
 
+      const trimmed = validation.normalized;
       setRepoUrl(trimmed);
       setLoading(true);
       setError("");
@@ -135,53 +184,68 @@ export function TriageProvider({ children }) {
       setRecommendations({});
       setRecError("");
 
+      const tracker = beginSlowTracking();
       try {
         const result = await triageRepository({
           repoUrl: trimmed,
           state: overrideState,
           maxIssues: overrideMax,
           duplicateThreshold,
+          onSlowRequest: tracker.onSlowRequest,
         });
         setTriageData(result);
         setSelectedIssueNumber(result.issues[0]?.issue_number ?? null);
+        if (!health) {
+          refreshHealth();
+        }
         return result;
       } catch (err) {
         setError(err.message || "Failed to analyze repository.");
         return null;
       } finally {
+        tracker.done();
         setLoading(false);
       }
     },
-    [repoUrl, stateFilter, maxIssues, duplicateThreshold]
+    [repoUrl, stateFilter, maxIssues, duplicateThreshold, beginSlowTracking, health, refreshHealth]
   );
 
-  const generateRecommendation = useCallback(async (issue, repoFullName) => {
-    setRecLoading(true);
-    setRecError("");
-    try {
-      const data = await requestMaintainerRecommendation(issue.issue_number, {
-        repository: repoFullName,
-        issue_number: issue.issue_number,
-        title: issue.title,
-        body: issue.body,
-        predicted_class: issue.classification.predicted_label,
-        confidence: issue.classification.confidence,
-        priority_level: issue.priority_estimate.level,
-        priority_explanation: issue.priority_estimate.explanation,
-        potential_duplicates: issue.potential_duplicates,
-      });
-      setRecommendations((prev) => ({
-        ...prev,
-        [issue.issue_number]: data,
-      }));
-      return data;
-    } catch (err) {
-      setRecError(err.message || "Failed to generate maintainer brief.");
-      return null;
-    } finally {
-      setRecLoading(false);
-    }
-  }, []);
+  const generateRecommendation = useCallback(
+    async (issue, repoFullName) => {
+      setRecLoading(true);
+      setRecError("");
+      const tracker = beginSlowTracking();
+      try {
+        const data = await requestMaintainerRecommendation(
+          issue.issue_number,
+          {
+            repository: repoFullName,
+            issue_number: issue.issue_number,
+            title: issue.title,
+            body: issue.body,
+            predicted_class: issue.classification.predicted_label,
+            confidence: issue.classification.confidence,
+            priority_level: issue.priority_estimate.level,
+            priority_explanation: issue.priority_estimate.explanation,
+            potential_duplicates: issue.potential_duplicates,
+          },
+          { onSlowRequest: tracker.onSlowRequest }
+        );
+        setRecommendations((prev) => ({
+          ...prev,
+          [issue.issue_number]: data,
+        }));
+        return data;
+      } catch (err) {
+        setRecError(err.message || "Failed to generate maintainer brief.");
+        return null;
+      } finally {
+        tracker.done();
+        setRecLoading(false);
+      }
+    },
+    [beginSlowTracking]
+  );
 
   return (
     <TriageContext.Provider
@@ -190,7 +254,10 @@ export function TriageProvider({ children }) {
         updateSettings,
         resetSettings,
         health,
+        healthLoading,
         healthError,
+        healthErrorMessage,
+        backendColdStart,
         refreshHealth,
         modelInfo,
         modelLoading,

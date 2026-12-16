@@ -14,9 +14,26 @@ ENV_FILE = BASE_DIR / ".env"
 load_dotenv(dotenv_path=ENV_FILE, override=False)
 
 
-def _parse_origins(raw_origins: str) -> tuple[str, ...]:
-    origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
-    return tuple(origins) if origins else ("http://localhost:5173", "http://127.0.0.1:5173")
+PRODUCTION_FRONTEND_ORIGIN = "https://fixora-seven-tau.vercel.app"
+LOCAL_DEV_ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173")
+DEFAULT_CORS_ORIGINS = (*LOCAL_DEV_ORIGINS, PRODUCTION_FRONTEND_ORIGIN)
+
+
+def _parse_origins(
+    raw_origins: str | None,
+    *,
+    environment: str = "development",
+) -> tuple[str, ...]:
+    if raw_origins is not None:
+        seen: list[str] = []
+        for raw in raw_origins.split(","):
+            origin = raw.strip().rstrip("/")
+            if origin and origin not in seen:
+                seen.append(origin)
+        if seen:
+            return tuple(seen)
+
+    return DEFAULT_CORS_ORIGINS
 
 
 def _parse_timeout(raw_timeout: str, default: float = 15.0) -> float:
@@ -47,7 +64,7 @@ class Settings:
     github_api_base_url: str = "https://api.github.com"
     github_api_timeout_seconds: float = 15.0
 
-    cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
+    cors_origins: tuple[str, ...] = DEFAULT_CORS_ORIGINS
 
     @property
     def has_gemini_api_key(self) -> bool:
@@ -76,8 +93,9 @@ class Settings:
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     """Load and cache application settings from environment variables."""
+    environment = os.getenv("ENVIRONMENT", "development").strip() or "development"
     return Settings(
-        environment=os.getenv("ENVIRONMENT", "development").strip() or "development",
+        environment=environment,
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash",
         github_token=os.getenv("GITHUB_TOKEN", "").strip(),
@@ -85,6 +103,7 @@ def get_settings() -> Settings:
             os.getenv("GITHUB_API_TIMEOUT_SECONDS", "15")
         ),
         cors_origins=_parse_origins(
-            os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+            os.getenv("CORS_ORIGINS"),
+            environment=environment,
         ),
     )

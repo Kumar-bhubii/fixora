@@ -1,5 +1,11 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Code2, Cpu, GitBranch, Layers, Sparkles, Target } from "lucide-react";
+import { ArrowRight, Code2, Cpu, GitBranch, Layers, Sparkles, Target, Users } from "lucide-react";
+
+const TEAM = [
+  { name: "Ananda Sen", initials: "AS", role: "Team Member" },
+  { name: "Ayan Karmakar", initials: "AK", role: "Team Member" },
+  { name: "Bhuban Kumar", initials: "BK", role: "Team Member" },
+];
 
 const TECH_STACK = [
   {
@@ -115,6 +121,31 @@ export default function AboutPage() {
           </ul>
         </section>
       </div>
+
+      {/* Our Team */}
+      <section className="space-y-4">
+        <div className="flex items-center gap-2">
+          <Users className="h-5 w-5 text-violet-400" />
+          <h2 className="text-lg font-semibold text-white">Meet Our Team</h2>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {TEAM.map((member) => (
+            <div
+              key={member.name}
+              className="gradient-border-card rounded-2xl p-6 text-center"
+            >
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-600 text-lg font-semibold text-white">
+                {member.initials}
+              </div>
+              <h3 className="mt-4 text-sm font-semibold text-white">{member.name}</h3>
+              <p className="mt-1 text-xs text-cyan-300">{member.role}</p>
+            </div>
+          ))}
+        </div>
+        <p className="text-center text-xs text-slate-400">
+          Bankura Unnayani Institute of Engineering
+        </p>
+      </section>
 
       {/* Bottom Navigation CTA */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-[#0D121C] p-6">

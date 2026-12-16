@@ -78,6 +78,10 @@ export default function Footer() {
             Public GitHub REST API · Scikit-learn · FastAPI · React + Tailwind CSS · Gemini API
           </span>
         </div>
+
+        <p className="mt-4 text-center text-[11px] leading-relaxed text-slate-400">
+          © 2026 Fixora | Developed by Team Fixora | Bankura Unnayani Institute of Engineering
+        </p>
       </div>
     </footer>
   );

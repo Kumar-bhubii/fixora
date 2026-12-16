@@ -21,6 +21,7 @@ export default function AnalyzePage() {
     loading,
     error,
     clearError,
+    backendColdStart,
     triageData,
     selectedIssueNumber,
     setSelectedIssueNumber,
@@ -165,6 +166,12 @@ export default function AnalyzePage() {
                   Fetching public issues via GitHub REST API, filtering pull requests, running
                   Scikit-learn classification, and checking for potential duplicates.
                 </p>
+                {backendColdStart && (
+                  <p className="mt-1.5 text-xs text-amber-300">
+                    The Render backend appears to be waking up from an idle cold start—this can
+                    take 30–60 seconds on the first request.
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -335,6 +342,7 @@ export default function AnalyzePage() {
                   recommendation={selectedIssue ? recommendations[selectedIssue.issue_number] : null}
                   recLoading={recLoading}
                   recError={recError}
+                  backendColdStart={backendColdStart}
                   onGenerateRecommendation={generateRecommendation}
                   onJumpToIssue={(num) => {
                     setRecError("");

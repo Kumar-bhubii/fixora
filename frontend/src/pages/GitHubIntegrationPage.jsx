@@ -18,7 +18,10 @@ import { useTriage } from "../context/TriageContext";
 export default function GitHubIntegrationPage() {
   const {
     health,
+    healthLoading,
     healthError,
+    healthErrorMessage,
+    backendColdStart,
     refreshHealth,
     triageData,
     loading,
@@ -57,10 +60,11 @@ export default function GitHubIntegrationPage() {
         <button
           type="button"
           onClick={refreshHealth}
-          className="inline-flex items-center gap-1.5 self-start rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800"
+          disabled={healthLoading}
+          className="inline-flex items-center gap-1.5 self-start rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-60"
         >
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span>Refresh API Status</span>
+          <RefreshCw className={`h-3.5 w-3.5 ${healthLoading ? "animate-spin" : ""}`} />
+          <span>{healthLoading ? "Checking..." : "Refresh API Status"}</span>
         </button>
       </div>
 
@@ -72,10 +76,18 @@ export default function GitHubIntegrationPage() {
             <Github className="h-4 w-4 text-slate-300" />
           </div>
           <div className="mt-2 text-lg font-bold text-white">
-            {health ? "Ready (Public REST API)" : healthError ? "Backend Offline" : "Checking..."}
+            {health
+              ? "Ready (Public REST API)"
+              : healthError
+                ? "Backend Offline"
+                : healthLoading && backendColdStart
+                  ? "Waking Up..."
+                  : "Checking..."}
           </div>
           <p className="mt-1 text-[11px] text-slate-500">
-            Connects over HTTPS to api.github.com
+            {healthError && healthErrorMessage
+              ? healthErrorMessage
+              : "Connects over HTTPS to api.github.com"}
           </p>
         </div>
 
@@ -155,6 +167,12 @@ export default function GitHubIntegrationPage() {
             )}
           </button>
         </form>
+
+        {loading && backendColdStart && (
+          <p className="mt-3 text-xs text-amber-300">
+            Waiting for Render backend to wake up from an idle cold start (typically 30–60s)...
+          </p>
+        )}
 
         {error && (
           <div

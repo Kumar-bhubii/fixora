@@ -253,3 +253,97 @@ async def test_degraded_mode_when_model_artifact_unavailable(tmp_path) -> None:
         t = await client.post("/api/triage", json={"repo_url": "pallets/flask"})
         assert t.status_code == 503
         assert "missing" in t.json()["detail"].lower()
+
+
+@pytest.mark.anyio
+async def test_cors_allows_vercel_origin_without_credentials(
+    monkeypatch: pytest.MonkeyPatch,
+    ml_service,
+) -> None:
+    from backend.config import get_settings
+    from backend.main import create_app
+
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("CORS_ORIGINS", "https://fixora-seven-tau.vercel.app")
+    get_settings.cache_clear()
+    try:
+        prod_app = create_app()
+        prod_app.state.ml_service = ml_service
+    finally:
+        get_settings.cache_clear()
+
+    transport = httpx.ASGITransport(app=prod_app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        preflight = await client.options(
+            "/api/triage",
+            headers={
+                "Origin": "https://fixora-seven-tau.vercel.app",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "Content-Type",
+            },
+        )
+        assert preflight.status_code == 200
+        assert preflight.headers.get("access-control-allow-origin") == "https://fixora-seven-tau.vercel.app"
+        assert preflight.headers.get("access-control-allow-credentials") != "true"
+
+        health = await client.get(
+            "/api/health",
+            headers={"Origin": "https://fixora-seven-tau.vercel.app"},
+        )
+        assert health.status_code == 200
+        assert health.headers.get("access-control-allow-origin") == "https://fixora-seven-tau.vercel.app"
+        assert health.headers.get("access-control-allow-credentials") != "true"
+
+        blocked = await client.options(
+            "/api/triage",
+            headers={
+                "Origin": "https://untrusted.example.com",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "Content-Type",
+            },
+        )
+        assert blocked.status_code == 400
+        assert "access-control-allow-origin" not in blocked.headers
+
+
+@pytest.mark.anyio
+async def test_cors_defaults_include_vercel_and_local_when_env_unset(
+    monkeypatch: pytest.MonkeyPatch,
+    ml_service,
+) -> None:
+    from backend.config import get_settings
+    from backend.main import create_app
+
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.delenv("CORS_ORIGINS", raising=False)
+    get_settings.cache_clear()
+    try:
+        prod_app = create_app()
+        prod_app.state.ml_service = ml_service
+    finally:
+        get_settings.cache_clear()
+
+    expected_origins = (
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://fixora-seven-tau.vercel.app",
+    )
+    transport = httpx.ASGITransport(app=prod_app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        for origin in expected_origins:
+            resp = await client.get("/api/health", headers={"Origin": origin})
+            assert resp.status_code == 200
+            assert resp.headers.get("access-control-allow-origin") == origin
+            assert resp.headers.get("access-control-allow-credentials") != "true"
+            assert resp.json()["config"]["cors_origins"] == list(expected_origins)
+
+            preflight = await client.options(
+                "/api/triage",
+                headers={
+                    "Origin": origin,
+                    "Access-Control-Request-Method": "POST",
+                    "Access-Control-Request-Headers": "Content-Type",
+                },
+            )
+            assert preflight.status_code == 200
+            assert preflight.headers.get("access-control-allow-origin") == origin

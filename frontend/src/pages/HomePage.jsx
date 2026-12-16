@@ -355,6 +355,19 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* TEAM CREDIT */}
+      <div className="border-b border-slate-800/70 px-4 py-5 text-center">
+        <p className="text-xs font-semibold text-slate-300">
+          Built by{" "}
+          <Link to="/about" className="text-violet-300 transition hover:text-violet-200">
+            Team Fixora
+          </Link>
+        </p>
+        <p className="mt-1 text-[11px] text-slate-500">
+          A collaborative project by students of Bankura Unnayani Institute of Engineering.
+        </p>
+      </div>
+
       {/* PROBLEM SECTION */}
       <section className="mx-auto max-w-[1380px] px-4 py-16 sm:px-6 lg:py-20">
         <div className="max-w-2xl">

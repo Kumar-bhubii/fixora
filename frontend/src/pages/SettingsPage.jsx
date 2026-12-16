@@ -3,8 +3,17 @@ import { Check, RefreshCw, RotateCcw, Sliders } from "lucide-react";
 import { useTriage } from "../context/TriageContext";
 
 export default function SettingsPage() {
-  const { settings, updateSettings, resetSettings, health, healthError, refreshHealth } =
-    useTriage();
+  const {
+    settings,
+    updateSettings,
+    resetSettings,
+    health,
+    healthLoading,
+    healthError,
+    healthErrorMessage,
+    backendColdStart,
+    refreshHealth,
+  } = useTriage();
   const [savedNotice, setSavedNotice] = useState(false);
 
   const handleUpdate = (partial) => {
@@ -148,10 +157,11 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={refreshHealth}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-800"
+            disabled={healthLoading}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-60"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
-            <span>Check Status</span>
+            <RefreshCw className={`h-3.5 w-3.5 ${healthLoading ? "animate-spin" : ""}`} />
+            <span>{healthLoading ? "Checking..." : "Check Status"}</span>
           </button>
         </div>
 
@@ -159,8 +169,17 @@ export default function SettingsPage() {
           <div className="rounded-xl border border-slate-800 bg-[#07090E] p-3.5">
             <span className="text-slate-400">API Status:</span>{" "}
             <strong className={health ? "text-emerald-300" : "text-rose-300"}>
-              {health ? health.status.toUpperCase() : healthError ? "OFFLINE" : "Checking..."}
+              {health
+                ? health.status.toUpperCase()
+                : healthError
+                  ? "OFFLINE"
+                  : healthLoading && backendColdStart
+                    ? "Waking Up..."
+                    : "Checking..."}
             </strong>
+            {healthError && healthErrorMessage && (
+              <p className="mt-1 text-[11px] text-rose-300/90">{healthErrorMessage}</p>
+            )}
           </div>
           <div className="rounded-xl border border-slate-800 bg-[#07090E] p-3.5">
             <span className="text-slate-400">Scikit-learn Model:</span>{" "}

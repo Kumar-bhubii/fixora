@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.config import get_settings
+from backend.config import DEFAULT_CORS_ORIGINS, get_settings
 from backend.routers.health import router as health_router
 from backend.routers.triage import router as triage_router
 from backend.services.ml_service import MLArtifactError, create_default_ml_service
@@ -35,13 +35,18 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    allow_credentials = "*" not in settings.cors_origins
+    origins = [origin for origin in settings.cors_origins if origin != "*"]
+    if not origins:
+        origins = list(DEFAULT_CORS_ORIGINS) if settings.environment.lower() == "production" else list(settings.cors_origins)
+
+    # Fixora uses stateless JSON API calls without cookies or credentials,
+    # so credentials remain disabled and wildcard origins are never paired with credentials.
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=list(settings.cors_origins),
-        allow_credentials=allow_credentials,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_origins=origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "HEAD", "OPTIONS"],
+        allow_headers=["Content-Type", "Accept"],
     )
 
     app.include_router(health_router)

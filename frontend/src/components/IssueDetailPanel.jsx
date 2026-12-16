@@ -20,6 +20,7 @@ export default function IssueDetailPanel({
   recommendation,
   recLoading,
   recError,
+  backendColdStart = false,
   onGenerateRecommendation,
   onJumpToIssue,
 }) {
@@ -311,6 +312,12 @@ export default function IssueDetailPanel({
             )}
           </button>
         </div>
+
+        {recLoading && backendColdStart && (
+          <p className="text-[11px] text-amber-300">
+            Waiting for Render backend to wake up from an idle cold start...
+          </p>
+        )}
 
         {recError && (
           <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">

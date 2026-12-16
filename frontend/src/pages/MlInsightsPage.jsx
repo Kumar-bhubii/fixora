@@ -28,7 +28,7 @@ const GLOSSARY = [
 ];
 
 export default function MlInsightsPage() {
-  const { modelInfo, modelLoading, modelError, loadModelInfo } = useTriage();
+  const { modelInfo, modelLoading, modelError, backendColdStart, loadModelInfo } = useTriage();
 
   useEffect(() => {
     loadModelInfo();
@@ -98,19 +98,35 @@ export default function MlInsightsPage() {
       </div>
 
       {modelLoading && (
-        <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-[#0D121C] p-6 text-sm text-slate-300">
-          <Loader2 className="h-5 w-5 animate-spin text-violet-400" />
-          <span>Loading live evaluation metrics from /api/model-info...</span>
+        <div className="space-y-1.5 rounded-2xl border border-slate-800 bg-[#0D121C] p-6 text-sm text-slate-300">
+          <div className="flex items-center gap-3">
+            <Loader2 className="h-5 w-5 animate-spin text-violet-400" />
+            <span>Loading live evaluation metrics from /api/model-info...</span>
+          </div>
+          {backendColdStart && (
+            <p className="pl-8 text-xs text-amber-300">
+              The Render backend is waking up from an idle cold start (typically 30–60 seconds)...
+            </p>
+          )}
         </div>
       )}
 
       {modelError && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 p-4 text-xs text-rose-200"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/35 bg-rose-500/10 p-4 text-xs text-rose-200"
         >
-          <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
-          <span>{modelError}</span>
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+            <span>{modelError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => loadModelInfo({ force: true })}
+            className="rounded-lg border border-rose-400/40 bg-rose-500/20 px-3 py-1.5 font-medium text-rose-100 hover:bg-rose-500/30"
+          >
+            Retry
+          </button>
         </div>
       )}
 

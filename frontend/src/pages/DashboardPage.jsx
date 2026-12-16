@@ -24,6 +24,7 @@ export default function DashboardPage() {
     loading,
     error,
     clearError,
+    backendColdStart,
     repoUrl,
     setRepoUrl,
     analyzeRepo,
@@ -45,6 +46,11 @@ export default function DashboardPage() {
             <p className="text-xs text-slate-300">
               Fetching public issues, filtering pull requests, and running Scikit-learn predictions.
             </p>
+            {backendColdStart && (
+              <p className="mt-1 text-xs text-amber-300">
+                The Render backend is waking up from idle (cold starts can take 30–60 seconds).
+              </p>
+            )}
           </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -86,13 +92,22 @@ export default function DashboardPage() {
               <AlertCircle className="h-4 w-4 text-rose-400" />
               <span>{error}</span>
             </div>
-            <button
-              type="button"
-              onClick={clearError}
-              className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-slate-200"
-            >
-              Dismiss
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleQuickAnalyze(repoUrl)}
+                className="rounded border border-rose-400/40 bg-rose-500/20 px-2.5 py-1 text-rose-100 hover:bg-rose-500/30"
+              >
+                Retry
+              </button>
+              <button
+                type="button"
+                onClick={clearError}
+                className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-slate-200"
+              >
+                Dismiss
+              </button>
+            </div>
           </div>
         )}
 
@@ -368,9 +383,19 @@ export default function DashboardPage() {
         </div>
 
         {topAttentionIssues.length === 0 ? (
-          <p className="mt-6 text-center text-xs text-slate-500">
-            No open issues were found in this repository.
-          </p>
+          <div className="mt-6 space-y-2 text-center">
+            <p className="text-xs text-slate-400">
+              No matching issues were found in {repository.full_name} ({summary.pull_requests_filtered}{" "}
+              pull request(s) filtered).
+            </p>
+            <Link
+              to="/analyze"
+              className="inline-flex items-center gap-1 text-xs font-medium text-violet-300 hover:underline"
+            >
+              <span>Adjust state filter in Issue Inspector</span>
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
         ) : (
           <div className="mt-4 divide-y divide-slate-800/80">
             {topAttentionIssues.map((issue) => {

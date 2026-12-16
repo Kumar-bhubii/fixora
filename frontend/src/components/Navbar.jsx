@@ -23,7 +23,7 @@ const PRIMARY_NAV = [
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { health, healthError } = useTriage();
+  const { health, healthLoading, healthError, backendColdStart, refreshHealth } = useTriage();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -35,7 +35,9 @@ export default function Navbar() {
       ? "ML Degraded"
       : healthError
         ? "Backend Offline"
-        : "Connecting...";
+        : healthLoading && backendColdStart
+          ? "Waking Backend..."
+          : "Connecting...";
 
   const handleAnchorScroll = (id) => {
     setMobileOpen(false);
@@ -102,19 +104,25 @@ export default function Navbar() {
 
         {/* Right Controls */}
         <div className="flex items-center gap-2">
-          <div
-            className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium xl:inline-flex ${
+          <button
+            type="button"
+            onClick={refreshHealth}
+            className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition xl:inline-flex ${
               modelReady
                 ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
                 : healthError
-                  ? "border-rose-500/30 bg-rose-500/10 text-rose-300"
+                  ? "border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
                   : "border-slate-700 bg-slate-800/60 text-slate-400"
             }`}
-            title="Live backend ML status"
+            title={
+              healthError
+                ? "Backend unreachable — click to retry health check"
+                : "Live backend ML status"
+            }
           >
             <Cpu className="h-3 w-3" />
             <span>{statusText}</span>
-          </div>
+          </button>
 
           <div
             className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium xl:inline-flex ${
